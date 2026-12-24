@@ -1,0 +1,6 @@
+[
+  { "hold": "right", "ticks": 200 },
+  { "hold": "down",  "ticks": 200 },
+  { "hold": "left",  "ticks": 320 },
+  { "hold": "up",    "ticks": 200 }
+]

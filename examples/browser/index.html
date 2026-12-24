@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenVerb Game — demonstration</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0; padding: 2rem 1.5rem; background: #080e16; color: #d7e2ee;
+        font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      }
+      main { max-width: 68rem; margin: 0 auto; }
+      h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.01em; margin: 0 0 0.25rem; }
+      .sub { color: #7d8ea1; margin: 0 0 1.5rem; font-size: 0.9rem; }
+      .chooser { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+      select, input[type="file"] { background: #111c28; color: #d7e2ee; border: 1px solid #27384a;
+        border-radius: 6px; padding: 0.4rem 0.6rem; font: inherit; font-size: 0.875rem; }
+      #title { font-weight: 600; }
+      .ovg-stage { position: relative; border: 1px solid #27384a; border-radius: 10px; overflow: hidden; }
+      .ovg-status { display: flex; gap: 1.25rem; align-items: baseline; min-height: 1.8rem;
+        margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+      .ovg-stat { display: inline-flex; gap: 0.4rem; align-items: baseline; }
+      .ovg-stat-name { color: #7d8ea1; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.08em; }
+      .ovg-stat-value { font-size: 1.05rem; font-weight: 600; }
+      .ovg-outcome { margin-left: auto; color: #6CD3C1; font-weight: 600; }
+      .ovg-dialog { position: absolute; inset: auto 1.5rem 1.5rem 1.5rem; background: #0d1a26f2;
+        border: 1px solid #38506a; border-radius: 10px; padding: 1rem 1.25rem;
+        backdrop-filter: blur(3px); }
+      .ovg-dialog-title { margin: 0 0 0.25rem; font-size: 0.72rem; letter-spacing: 0.1em;
+        text-transform: uppercase; color: #7FB2E8; }
+      .ovg-dialog-prompt { margin: 0 0 0.85rem; }
+      .ovg-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .ovg-option { background: #16293a; color: #d7e2ee; border: 1px solid #2f4a63;
+        border-radius: 6px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.85rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; cursor: pointer; }
+      .ovg-option:hover, .ovg-option:focus-visible { background: #1f3a52; outline: 2px solid #7FB2E8; outline-offset: 1px; }
+      .ovg-feedback { min-height: 2.6rem; margin: 0.75rem 0 0; color: #a9bccd; }
+      .ovg-controls { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+      .ovg-button { background: #16293a; color: #d7e2ee; border: 1px solid #2f4a63;
+        border-radius: 6px; padding: 0.35rem 0.9rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+      .ovg-instructions { color: #7d8ea1; font-size: 0.85rem; margin-top: 1rem; }
+      .ovg-findings { border: 1px solid #6b2a2a; background: #1d1012; border-radius: 8px;
+        padding: 1rem 1.25rem; margin-top: 1rem; }
+      .ovg-findings-title { margin: 0 0 0.5rem; font-size: 0.9rem; }
+      .ovg-findings ul { margin: 0; padding-left: 1.1rem; }
+      .ovg-finding { margin-bottom: 0.5rem; }
+      .ovg-where { color: #e8a0a0; margin-right: 0.5rem; }
+      .ovg-rule { color: #7d8ea1; margin-right: 0.5rem; font-size: 0.8rem; }
+      canvas:focus-visible { outline: 2px solid #7FB2E8; outline-offset: -2px; }
+      footer { color: #566a7e; font-size: 0.8rem; margin-top: 2rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>OpenVerb Game</h1>
+      <p class="sub">
+        Both games below are documents. This page is a generic host: it reads
+        the keyboard, draws the snapshot and shows whatever dialog the runtime
+        says is open. It does not know the answers.
+      </p>
+
+      <div class="chooser">
+        <label for="picker">Game</label>
+        <select id="picker"></select>
+        <label for="file">or open a .ov</label>
+        <input id="file" type="file" accept=".ov,.yaml,.yml,.json" />
+        <span id="title"></span>
+      </div>
+
+      <div id="game"></div>
+
+      <footer>
+        Nothing is uploaded. A document you open is read in this tab and goes
+        nowhere. Every action identifier in the bundled game is invented and
+        prefixed <code>demo.</code> — nothing executes.
+      </footer>
+    </main>
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>

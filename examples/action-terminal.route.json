@@ -1,0 +1,21 @@
+[
+  { "hold": "right", "ticks": 170 },
+  { "hold": "up", "ticks": 70 },
+  { "hold": "right", "ticks": 70 },
+  { "wait": 2 },
+  { "choice": ["d_files", "remove"] },
+  { "wait": 2 },
+  { "choice": ["d_files", "create"] },
+
+  { "hold": "left", "ticks": 70 },
+  { "hold": "down", "ticks": 70 },
+  { "hold": "right", "ticks": 70 },
+  { "wait": 2 },
+  { "choice": ["d_gis", "buffer"] },
+
+  { "hold": "left", "ticks": 70 },
+  { "hold": "down", "ticks": 70 },
+  { "hold": "right", "ticks": 70 },
+  { "wait": 2 },
+  { "choice": ["d_crm", "find"] }
+]

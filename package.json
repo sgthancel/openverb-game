@@ -1,0 +1,91 @@
+{
+  "name": "@openverb/game",
+  "version": "0.1.0",
+  "description": "Plays OpenVerb .ov game documents — a deterministic 2D runtime that draws through @openverb/motion",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./motion": {
+      "types": "./dist/motion/index.d.ts",
+      "require": "./dist/motion/index.js",
+      "default": "./dist/motion/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "require": "./dist/browser/index.js",
+      "default": "./dist/browser/index.js"
+    },
+    "./schema.json": "./schema/game.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "schema/",
+    "docs/AUTHORING.md",
+    "examples/action-terminal.ov",
+    "examples/action-terminal.route.json",
+    "examples/collect-and-finish.ov",
+    "examples/collect-and-finish.route.json"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "check:capabilities": "node --experimental-strip-types scripts/check-capabilities.mts",
+    "check:collide": "node --experimental-strip-types scripts/check-collide.mts",
+    "check:rules": "node --experimental-strip-types scripts/check-rules.mts",
+    "check:validate": "node --experimental-strip-types scripts/check-validate.mts",
+    "check:playable": "node --experimental-strip-types scripts/check-playable.mts",
+    "check:adapter": "node --experimental-strip-types scripts/check-adapter.mts",
+    "check:schema": "node --experimental-strip-types scripts/build-schema.mts --check",
+    "check:docs": "node --experimental-strip-types scripts/build-authoring-reference.mts --check",
+    "check:packed": "node --experimental-strip-types scripts/check-packed.mts",
+    "check": "npm run build && npm run check:capabilities && npm run check:collide && npm run check:rules && npm run check:validate && npm run check:playable && npm run check:adapter && npm run check:schema && npm run check:docs && npm run check:packed",
+    "schema": "node --experimental-strip-types scripts/build-schema.mts",
+    "docs:authoring": "node --experimental-strip-types scripts/build-authoring-reference.mts",
+    "demo:build": "node scripts/build-demo.mjs",
+    "prepublishOnly": "npm run build",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@openverb/motion": "^0.8.0",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sgthancel/openverb-game.git"
+  },
+  "homepage": "https://openverb.org",
+  "license": "MIT",
+  "keywords": [
+    "openverb",
+    "ov",
+    "game",
+    "game-engine",
+    "2d",
+    "declarative",
+    "deterministic",
+    "canvas"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "ov-game": "dist/cli/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

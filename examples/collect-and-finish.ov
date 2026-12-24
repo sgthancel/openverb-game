@@ -1,0 +1,209 @@
+name: collect-and-finish
+version: 1.0.0
+profile: game
+game:
+  title: Three Coins
+  description: >-
+    Collect three coins, then leave by the door. There is nothing to read and
+    nothing to answer — the whole game is where you walk.
+  status_variables: [coins]
+  instructions: Arrows or WASD. Collect all three, then go through the door.
+
+# This fixture exists to be unlike the other one. No dialogs, no questions,
+# no stages: the rules count a variable and open a door. If the engine had the
+# control room built into it, this would not run — which is the point of
+# shipping two.
+world:
+  width: 960
+  height: 540
+  background: "#13111C"
+
+settings:
+  player_id: player
+
+variables:
+  coins:
+    type: integer
+    initial: 0
+    min: 0
+    max: 3
+
+entities:
+  - id: floor
+    position: [0, 0]
+    z: -20
+    visuals:
+      - id: slab
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [960, 0], [960, 540], [0, 540], [0, 0]]]
+        style: { color: "#13111C", fill_color: "#1C1930", fill_opacity: 1 }
+
+  - id: pillar
+    position: [440, 180]
+    z: 1
+    body:
+      kind: solid
+      bounds: [0, 0, 80, 180]
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [80, 0], [80, 180], [0, 180], [0, 0]]]
+        style: { color: "#6B5FA8", fill_color: "#2E2850", fill_opacity: 1, weight: 1.5 }
+
+  # Circles, to exercise a shape the control room never uses. A canvas radius
+  # is a percentage of the frame's shorter side, which the adapter works out
+  # from the world's height so a circle stays round.
+  # In the corners, 80 units square. A trigger is tested where a tick ended,
+  # so one sitting in open floor is one a straight line can miss entirely -
+  # which is how the first draft of this fixture failed. Against a wall there
+  # is nowhere for the player to be except inside it.
+  - id: coin_a
+    position: [880, 0]
+    z: 2
+    trigger:
+      bounds: [0, 0, 80, 80]
+    visuals:
+      - id: disc
+        kind: circle
+        radius: 18
+        geometry:
+          type: Point
+          coordinates: [40, 40]
+        style: { color: "#FFD95E", fill_color: "#C9A227", fill_opacity: 1, weight: 2 }
+
+  - id: coin_b
+    position: [880, 460]
+    z: 2
+    trigger:
+      bounds: [0, 0, 80, 80]
+    visuals:
+      - id: disc
+        kind: circle
+        radius: 18
+        geometry:
+          type: Point
+          coordinates: [40, 40]
+        style: { color: "#FFD95E", fill_color: "#C9A227", fill_opacity: 1, weight: 2 }
+
+  - id: coin_c
+    position: [0, 460]
+    z: 2
+    trigger:
+      bounds: [0, 0, 80, 80]
+    visuals:
+      - id: disc
+        kind: circle
+        radius: 18
+        geometry:
+          type: Point
+          coordinates: [40, 40]
+        style: { color: "#FFD95E", fill_color: "#C9A227", fill_opacity: 1, weight: 2 }
+
+  # The door is shut until the third coin. `hidden` takes its trigger with it,
+  # so walking over the closed door does nothing at all.
+  - id: door_shut
+    position: [0, 0]
+    z: 2
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [80, 0], [80, 80], [0, 80], [0, 0]]]
+        style: { color: "#4A4466", fill_color: "#241F3A", fill_opacity: 1, weight: 1.5 }
+      - id: name
+        kind: text
+        label: LOCKED
+        emphasis: caption
+        geometry:
+          type: Point
+          coordinates: [40, 40]
+
+  - id: door_open
+    position: [0, 0]
+    z: 2
+    hidden: true
+    trigger:
+      bounds: [0, 0, 80, 80]
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [80, 0], [80, 80], [0, 80], [0, 0]]]
+        style: { color: "#7FE8C3", fill_color: "#14453A", fill_opacity: 1, weight: 1.8 }
+      - id: name
+        kind: text
+        label: OPEN
+        emphasis: caption
+        geometry:
+          type: Point
+          coordinates: [40, 40]
+
+  - id: player
+    position: [460, 60]
+    z: 10
+    body:
+      kind: dynamic
+      bounds: [0, 0, 26, 26]
+    controller:
+      kind: top_down
+      speed: 200
+    visuals:
+      - id: body
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [26, 0], [26, 26], [0, 26], [0, 0]]]
+        style: { color: "#FFFFFF", fill_color: "#E8E3FF", fill_opacity: 1, weight: 1.5 }
+
+  - id: hint
+    position: [0, 0]
+    z: 20
+    visuals:
+      - id: line
+        kind: text
+        label: "Three coins, then the door."
+        emphasis: caption
+        geometry:
+          type: Point
+          coordinates: [480, 514]
+
+rules:
+  # One rule per coin, each hiding the coin it collected so it cannot be
+  # collected twice. Hiding is the guard here; the control room used a stage
+  # variable. Both work, and the engine has an opinion about neither.
+  - id: take-a
+    on: { event: trigger_enter, trigger_id: coin_a }
+    do:
+      - { type: add, var: coins, value: 1 }
+      - { type: hide, entity_id: coin_a }
+
+  - id: take-b
+    on: { event: trigger_enter, trigger_id: coin_b }
+    do:
+      - { type: add, var: coins, value: 1 }
+      - { type: hide, entity_id: coin_b }
+
+  - id: take-c
+    on: { event: trigger_enter, trigger_id: coin_c }
+    do:
+      - { type: add, var: coins, value: 1 }
+      - { type: hide, entity_id: coin_c }
+      - { type: hide, entity_id: door_shut }
+      - { type: show, entity_id: door_open }
+      - { type: feedback, message: "That is all three. The door is open." }
+
+  - id: leave
+    on: { event: trigger_enter, trigger_id: door_open }
+    when:
+      all: [{ var: coins, op: gte, value: 3 }]
+    do:
+      - { type: finish, outcome: won, message: "Out, with all three." }
+
+attribution:
+  - Original example, written to be as unlike the other one as possible.

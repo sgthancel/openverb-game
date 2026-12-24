@@ -1,0 +1,465 @@
+name: action-terminal
+version: 1.0.0
+profile: game
+game:
+  title: Help the AI Choose
+  description: >-
+    A request arrives in an OpenVerb control room. Walk to the terminal that
+    handles that kind of work, then pick the action that does what was asked.
+    Three requests, three terminals, and the walking is half the question.
+  author: Roman Hancel
+  status_variables: [score]
+  instructions: >-
+    Arrows or WASD to move. Walk into a terminal to open it. Every action here
+    is simulated — nothing runs, nothing is created and nothing is sent.
+
+# 16:9, because canvas space is percentages of the host's frame and anything
+# else stretches instead of letterboxing.
+world:
+  width: 960
+  height: 540
+  background: "#0B1623"
+
+settings:
+  player_id: player
+
+variables:
+  # Which request is live. 0, 1, 2 in order; 3 means all three are answered.
+  # Every terminal rule is guarded on this, which is what stops the player
+  # walking back onto a plate they have already been paid for.
+  stage:
+    type: integer
+    initial: 0
+    min: 0
+    max: 3
+  # Shown by the host. Nothing in the document reads it, which the validator
+  # warns about and the warning itself says is fine for a score.
+  score:
+    type: integer
+    initial: 0
+    min: 0
+    max: 300
+
+entities:
+  # ─── The room ──────────────────────────────────────────────────────────
+  - id: floor
+    position: [0, 0]
+    z: -20
+    visuals:
+      - id: slab
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [960, 0], [960, 540], [0, 540], [0, 0]]]
+        style: { color: "#0B1623", fill_color: "#121F2E", fill_opacity: 1 }
+
+  - id: bay_floor
+    position: [620, 0]
+    z: -19
+    visuals:
+      - id: slab
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [340, 0], [340, 540], [0, 540], [0, 0]]]
+        style: { color: "#121F2E", fill_color: "#16263A", fill_opacity: 1 }
+
+  # ─── Walls ─────────────────────────────────────────────────────────────
+  # A gap between y=170 and y=370 is the only way east, so every run starts
+  # by crossing the room through the same doorway.
+  - id: wall_north
+    position: [300, 0]
+    z: 1
+    body:
+      kind: solid
+      bounds: [0, 0, 24, 170]
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [24, 0], [24, 170], [0, 170], [0, 0]]]
+        style: { color: "#4A6475", fill_color: "#2C3E4C", fill_opacity: 1, weight: 1.5 }
+
+  - id: wall_south
+    position: [300, 370]
+    z: 1
+    body:
+      kind: solid
+      bounds: [0, 0, 24, 170]
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [24, 0], [24, 170], [0, 170], [0, 0]]]
+        style: { color: "#4A6475", fill_color: "#2C3E4C", fill_opacity: 1, weight: 1.5 }
+
+  # The two dividers are what make the choice of terminal a choice of route.
+  - id: divider_upper
+    position: [620, 175]
+    z: 1
+    body:
+      kind: solid
+      bounds: [0, 0, 340, 22]
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [340, 0], [340, 22], [0, 22], [0, 0]]]
+        style: { color: "#4A6475", fill_color: "#2C3E4C", fill_opacity: 1, weight: 1.5 }
+
+  - id: divider_lower
+    position: [620, 355]
+    z: 1
+    body:
+      kind: solid
+      bounds: [0, 0, 340, 22]
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [340, 0], [340, 22], [0, 22], [0, 0]]]
+        style: { color: "#4A6475", fill_color: "#2C3E4C", fill_opacity: 1, weight: 1.5 }
+
+  # ─── Terminals ─────────────────────────────────────────────────────────
+  # A trigger and no body: the player walks onto the plate rather than into it.
+  # 140 x 90 is far wider than the 3-unit step, so it cannot be skipped over.
+  - id: terminal_files
+    position: [780, 40]
+    z: 2
+    trigger:
+      bounds: [0, 0, 140, 90]
+    visuals:
+      - id: plate
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [140, 0], [140, 90], [0, 90], [0, 0]]]
+        style: { color: "#6CD3C1", fill_color: "#15453E", fill_opacity: 1, weight: 1.6 }
+      - id: screen
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[16, 14], [124, 14], [124, 56], [16, 56], [16, 14]]]
+        style: { color: "#6CD3C1", fill_color: "#0E2E2A", fill_opacity: 1 }
+      - id: name
+        kind: text
+        label: FILES
+        emphasis: caption
+        geometry:
+          type: Point
+          coordinates: [70, 74]
+
+  - id: terminal_gis
+    position: [780, 235]
+    z: 2
+    trigger:
+      bounds: [0, 0, 140, 90]
+    visuals:
+      - id: plate
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [140, 0], [140, 90], [0, 90], [0, 0]]]
+        style: { color: "#7FB2E8", fill_color: "#153049", fill_opacity: 1, weight: 1.6 }
+      - id: screen
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[16, 14], [124, 14], [124, 56], [16, 56], [16, 14]]]
+        style: { color: "#7FB2E8", fill_color: "#0E2133", fill_opacity: 1 }
+      - id: name
+        kind: text
+        label: GIS
+        emphasis: caption
+        geometry:
+          type: Point
+          coordinates: [70, 74]
+
+  - id: terminal_crm
+    position: [780, 415]
+    z: 2
+    trigger:
+      bounds: [0, 0, 140, 90]
+    visuals:
+      - id: plate
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [140, 0], [140, 90], [0, 90], [0, 0]]]
+        style: { color: "#E2A3C7", fill_color: "#44203A", fill_opacity: 1, weight: 1.6 }
+      - id: screen
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[16, 14], [124, 14], [124, 56], [16, 56], [16, 14]]]
+        style: { color: "#E2A3C7", fill_color: "#2E1527", fill_opacity: 1 }
+      - id: name
+        kind: text
+        label: CRM
+        emphasis: caption
+        geometry:
+          type: Point
+          coordinates: [70, 74]
+
+  # ─── The player ────────────────────────────────────────────────────────
+  # Two shapes under one id, which is how a composite is made: they move
+  # together because they are written relative to the same anchor.
+  - id: player
+    position: [60, 250]
+    z: 10
+    body:
+      kind: dynamic
+      bounds: [0, 0, 28, 28]
+    controller:
+      kind: top_down
+      speed: 180
+    visuals:
+      - id: body
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [28, 0], [28, 28], [0, 28], [0, 0]]]
+        style: { color: "#FFD79A", fill_color: "#FFC56C", fill_opacity: 1, weight: 1.5 }
+      - id: visor
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[7, 8], [21, 8], [21, 15], [7, 15], [7, 8]]]
+        style: { color: "#8A5A14", fill_color: "#8A5A14", fill_opacity: 1 }
+
+  # ─── The brief on the wall ─────────────────────────────────────────────
+  # One text per request, swapped with show and hide. There is no templating
+  # in the format, so a changing line is three lines taking turns.
+  - id: request_files
+    position: [300, 0]
+    z: 20
+    visuals:
+      - id: line
+        kind: text
+        label: "REQUEST 1 of 3 — Create a folder for a new surveying project."
+        emphasis: body
+        geometry:
+          type: Point
+          coordinates: [180, 28]
+
+  - id: request_gis
+    position: [300, 0]
+    z: 20
+    hidden: true
+    visuals:
+      - id: line
+        kind: text
+        label: "REQUEST 2 of 3 — Buffer the parcel boundary by ten metres."
+        emphasis: body
+        geometry:
+          type: Point
+          coordinates: [180, 28]
+
+  - id: request_crm
+    position: [300, 0]
+    z: 20
+    hidden: true
+    visuals:
+      - id: line
+        kind: text
+        label: "REQUEST 3 of 3 — Find the contact for the Lakeside survey."
+        emphasis: body
+        geometry:
+          type: Point
+          coordinates: [180, 28]
+
+  - id: hint
+    position: [0, 0]
+    z: 20
+    visuals:
+      - id: line
+        kind: text
+        label: "Walk to the terminal that handles this kind of work."
+        emphasis: caption
+        geometry:
+          type: Point
+          coordinates: [480, 514]
+
+dialogs:
+  - id: d_files
+    title: FILES terminal
+    prompt: Create a folder for a new surveying project. Which action does that?
+    options:
+      - { id: create, label: "demo.files.create_folder" }
+      - { id: list, label: "demo.files.list_folder" }
+      - { id: remove, label: "demo.files.delete_folder" }
+
+  - id: d_gis
+    title: GIS terminal
+    prompt: Buffer the parcel boundary by ten metres. Which action does that?
+    options:
+      - { id: buffer, label: "demo.gis.buffer" }
+      - { id: reproject, label: "demo.gis.reproject" }
+      - { id: clip, label: "demo.gis.clip" }
+
+  - id: d_crm
+    title: CRM terminal
+    prompt: Find the contact for the Lakeside survey. Which action does that?
+    options:
+      - { id: find, label: "demo.crm.find_contact" }
+      - { id: deal, label: "demo.crm.create_deal" }
+      - { id: email, label: "demo.crm.send_email" }
+
+rules:
+  # ─── Arriving at a terminal ────────────────────────────────────────────
+  # Two rules per terminal: the stage it answers, and every other stage. The
+  # guard is what makes walking back onto an answered plate do nothing useful.
+  - id: files-open
+    on: { event: trigger_enter, trigger_id: terminal_files }
+    when:
+      all: [{ var: stage, op: eq, value: 0 }]
+    do:
+      - { type: open_dialog, dialog_id: d_files }
+
+  - id: files-wrong-desk
+    on: { event: trigger_enter, trigger_id: terminal_files }
+    when:
+      all: [{ var: stage, op: ne, value: 0 }]
+    do:
+      - type: feedback
+        message: >-
+          This terminal works on files and folders. Read the request again —
+          it is asking for something else.
+
+  - id: gis-open
+    on: { event: trigger_enter, trigger_id: terminal_gis }
+    when:
+      all: [{ var: stage, op: eq, value: 1 }]
+    do:
+      - { type: open_dialog, dialog_id: d_gis }
+
+  - id: gis-wrong-desk
+    on: { event: trigger_enter, trigger_id: terminal_gis }
+    when:
+      all: [{ var: stage, op: ne, value: 1 }]
+    do:
+      - type: feedback
+        message: >-
+          This terminal works on geometry — parcels, projections, overlaps.
+          The request is about something else.
+
+  - id: crm-open
+    on: { event: trigger_enter, trigger_id: terminal_crm }
+    when:
+      all: [{ var: stage, op: eq, value: 2 }]
+    do:
+      - { type: open_dialog, dialog_id: d_crm }
+
+  - id: crm-wrong-desk
+    on: { event: trigger_enter, trigger_id: terminal_crm }
+    when:
+      all: [{ var: stage, op: ne, value: 2 }]
+    do:
+      - type: feedback
+        message: >-
+          This terminal works on people and deals. The request is about
+          something else.
+
+  # ─── Request 1: a folder ───────────────────────────────────────────────
+  - id: files-right
+    on: { event: choice, dialog_id: d_files, option_id: create }
+    when:
+      all: [{ var: stage, op: eq, value: 0 }]
+    do:
+      - { type: add, var: score, value: 100 }
+      - { type: set, var: stage, value: 1 }
+      - { type: close_dialog }
+      - { type: hide, entity_id: request_files }
+      - { type: show, entity_id: request_gis }
+      - type: feedback
+        message: >-
+          Correct. Creating is what was asked for, so the action that creates
+          is the one to run. Next request is on the wall.
+
+  - id: files-list
+    on: { event: choice, dialog_id: d_files, option_id: list }
+    do:
+      - type: feedback
+        message: >-
+          Listing shows what is already there. The request asks for something
+          that does not exist yet.
+
+  - id: files-remove
+    on: { event: choice, dialog_id: d_files, option_id: remove }
+    do:
+      - type: feedback
+        message: >-
+          That deletes a folder. It is the opposite of the request, and the
+          kind of mistake worth being slow about.
+
+  # ─── Request 2: a buffer ───────────────────────────────────────────────
+  - id: gis-right
+    on: { event: choice, dialog_id: d_gis, option_id: buffer }
+    when:
+      all: [{ var: stage, op: eq, value: 1 }]
+    do:
+      - { type: add, var: score, value: 100 }
+      - { type: set, var: stage, value: 2 }
+      - { type: close_dialog }
+      - { type: hide, entity_id: request_gis }
+      - { type: show, entity_id: request_crm }
+      - type: feedback
+        message: >-
+          Correct. A buffer grows a geometry outward by a distance, which is
+          exactly what ten metres around a boundary means.
+
+  - id: gis-reproject
+    on: { event: choice, dialog_id: d_gis, option_id: reproject }
+    do:
+      - type: feedback
+        message: >-
+          Reprojecting changes which coordinate system a geometry is in. The
+          shape would be unchanged, and the request wants it changed.
+
+  - id: gis-clip
+    on: { event: choice, dialog_id: d_gis, option_id: clip }
+    do:
+      - type: feedback
+        message: >-
+          Clipping cuts a geometry down to another one. The request asks to
+          make it bigger, not smaller.
+
+  # ─── Request 3: a contact, and the end ─────────────────────────────────
+  - id: crm-right
+    on: { event: choice, dialog_id: d_crm, option_id: find }
+    when:
+      all: [{ var: stage, op: eq, value: 2 }]
+    do:
+      - { type: add, var: score, value: 100 }
+      - { type: set, var: stage, value: 3 }
+      - { type: hide, entity_id: request_crm }
+      - type: finish
+        outcome: won
+        message: >-
+          All three. Picking the right action is mostly reading the request
+          properly — which terminal, then which verb.
+
+  - id: crm-deal
+    on: { event: choice, dialog_id: d_crm, option_id: deal }
+    do:
+      - type: feedback
+        message: >-
+          Creating a deal records new business. The request is looking
+          something up, not writing anything.
+
+  - id: crm-email
+    on: { event: choice, dialog_id: d_crm, option_id: email }
+    do:
+      - type: feedback
+        message: >-
+          Sending email contacts somebody. The request is to find out who
+          that somebody is.
+
+attribution:
+  - Original fictional control room. Every action identifier is invented and
+    prefixed `demo.` — none of them names a real OpenVerb action, and nothing
+    here executes anything.
