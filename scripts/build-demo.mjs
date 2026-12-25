@@ -9,7 +9,7 @@
  */
 
 import { build } from "esbuild"
-import { copyFileSync } from "node:fs"
+import { copyFileSync, readFileSync } from "node:fs"
 
 copyFileSync("examples/action-terminal.ov", "examples/browser/action-terminal.ov.txt")
 copyFileSync("examples/collect-and-finish.ov", "examples/browser/collect-and-finish.ov.txt")
@@ -18,7 +18,22 @@ const result = await build({
   entryPoints: ["examples/browser/demo.ts"],
   outfile: "examples/browser/demo.js",
   bundle: true,
-  format: "esm",
+  /**
+   * A classic script, not a module.
+   *
+   * The first version of this bundled to ESM and the page loaded it with
+   * `<script type="module">`. That works behind a server and fails on a file
+   * you double-click: a module script is fetched under CORS rules, a
+   * `file://` page has a null origin, and the browser refuses it. The page
+   * then renders its own static HTML - a heading, an empty dropdown, no
+   * canvas - and looks broken rather than blocked, with the reason only in a
+   * console nobody opened.
+   *
+   * Classic scripts are exempt from that check, so an IIFE opens from disk.
+   * The claim three lines up is now true, and `assertOpensFromDisk` below
+   * fails the build if these two ever drift apart again.
+   */
+  format: "iife",
   target: "es2020",
   loader: { ".txt": "text" },
   /**
@@ -35,6 +50,25 @@ const result = await build({
   metafile: true,
 })
 
+/**
+ * The page promises it opens from disk. Check that it still can.
+ *
+ * Two independent things have to agree - how this file bundles, and how the
+ * HTML loads the result - and nothing but this connects them.
+ */
+function assertOpensFromDisk() {
+  const html = readFileSync("examples/browser/index.html", "utf8")
+  const tag = html.match(/<script[^>]*src="[^"]*demo\.js"[^>]*>/)
+  if (!tag) throw new Error("index.html does not load demo.js at all.")
+  if (/type\s*=\s*["']module["']/.test(tag[0])) {
+    throw new Error(
+      "index.html loads demo.js as a module, which a browser refuses to fetch " +
+        "from a file:// page. Drop type=\"module\", or serve the page."
+    )
+  }
+}
+assertOpensFromDisk()
+
 const bytes = Object.values(result.metafile.outputs)[0].bytes
 console.log(`examples/browser/demo.js — ${(bytes / 1024).toFixed(1)} KiB`)
-console.log("Open examples/browser/index.html in a browser.")
+console.log("Open examples/browser/index.html directly — no server needed.")

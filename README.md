@@ -119,8 +119,14 @@ For the browser demonstration:
 
 ```sh
 npm run demo:build
-# then open examples/browser/index.html
 ```
+
+Then open `examples/browser/index.html` — double-clicking it is enough. Both
+games are inlined into the bundle and it is a classic script, so there is no
+fetch to be blocked and no server to start. (It shipped once as an ES module,
+which a browser refuses to load from a `file://` page: the heading rendered,
+the dropdown was empty, and the only explanation was in a console nobody had
+open. `npm run check:demo` exists so that cannot happen again.)
 
 ## Four decisions worth knowing about
 

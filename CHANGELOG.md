@@ -77,6 +77,10 @@ First release. A game is an `.ov` document, and this plays it.
 - No images, no sound, no gravity, no scrolling, no second room.
 - `simulate` without a `--script` cannot be trusted to finish a game with
   interior walls, and says so.
+- The browser bundle carries Motion's narration path, which posts to
+  `/api/generate-voice`. A game document has no narration and never reaches
+  it, but it is bundled weight, and it is the same upstream point as the next
+  line.
 - The browser bundle excludes `mediabunny` by name. Motion's root entry
   re-exports its video path, which a game never reaches; a drawing-only subpath
   upstream would make the exclusion unnecessary.
