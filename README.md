@@ -200,12 +200,17 @@ in both places:
 ![my game](docs/media/my-game.svg)
 ```
 
-GitHub serves it through its camo proxy; npm rewrites the relative path to
-`raw.githubusercontent.com/<your repo>/HEAD/<path>`, which returns it as
-`image/svg+xml`. Neither will run a script, so the output contains none: it is
-a flipbook of `<use>` elements switched by SMIL `<animate>`, which is markup
-rather than code. Nothing is fetched at play time either — no webfont, no
-image, no stylesheet — because under `default-src 'none'` nothing could be.
+Both sites end up fetching the same bytes from `raw.githubusercontent.com`:
+GitHub rewrites the path to `/<owner>/<repo>/raw/<branch>/<path>`, which
+redirects there, and npm rewrites it to
+`raw.githubusercontent.com/<your repo>/HEAD/<path>`. That response is
+`Content-Type: image/svg+xml` under
+`Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`.
+
+So neither will run a script, and the output contains none: it is a flipbook of
+`<use>` elements switched by SMIL `<animate>`, which is markup rather than code.
+Nothing is fetched at play time either — no webfont, no image, no stylesheet —
+because under `default-src 'none'` nothing could be.
 
 Three things worth knowing:
 

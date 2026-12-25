@@ -53,8 +53,8 @@ for (const path of [...new Set(promised)]) {
  * Everything the README points at, too — but an image is not a link.
  *
  * A reader of the README on npm or GitHub never sees the tarball. Both resolve
- * a relative path against the repository: GitHub serves it through camo, npm
- * rewrites it to `raw.githubusercontent.com/<repo>/HEAD/<path>`. So what an
+ * a relative path against the repository, and both end up fetching it from
+ * `raw.githubusercontent.com`. So what an
  * image has to satisfy is that it is committed at that path, not that it was
  * published — and the recordings deliberately are not published, because
  * shipping 800 KB of animation to every `npm install` would be paying for a

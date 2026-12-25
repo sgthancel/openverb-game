@@ -13,10 +13,11 @@ Gameplay you can see without installing anything: a game plays in the README.
 
 - **`ov-game render <doc.ov> <out.svg> --script route.json`** — records a route
   as one animated SVG that plays on both GitHub and npm from the same relative
-  path. GitHub serves it through camo; npm rewrites the path to
-  `raw.githubusercontent.com/<repo>/HEAD/<path>`, which returns `image/svg+xml`.
-  The output contains no `<script>` and fetches nothing, because under
-  `default-src 'none'` neither would work. The flipbook assembly is a port of
+  path. Both sites resolve it to the same bytes on `raw.githubusercontent.com`,
+  served as `image/svg+xml` under
+  `default-src 'none'; style-src 'unsafe-inline'; sandbox`. The output contains
+  no `<script>` and fetches nothing, because under that policy neither would
+  work. The flipbook assembly is a port of
   the one in `@openverb/motion`'s `scripts/export-svg-animation.mjs`; what is
   new here is stepping a simulation and drawing a heads-up display, neither of
   which a film has.

@@ -1,20 +1,27 @@
 /**
  * A played route, recorded as one animated SVG that plays in a README.
  *
- * WHY AN SVG AND NOT A VIDEO. GitHub serves README images through its camo
- * proxy, which returns the bytes with this header:
+ * WHY AN SVG AND NOT A VIDEO. Both places this is meant to play resolve a
+ * relative image path to the same bytes on `raw.githubusercontent.com` - GitHub
+ * by rewriting it to `/<owner>/<repo>/raw/<branch>/<path>`, which redirects
+ * there, npm by rewriting it to `raw.githubusercontent.com/<repo>/HEAD/<path>`.
+ * Measured against that response rather than assumed:
  *
- *   Content-Security-Policy: default-src 'none'; img-src data:; style-src 'unsafe-inline'
+ *   Content-Type: image/svg+xml
+ *   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
  *
- * npm rewrites a relative image path to `raw.githubusercontent.com/<repo>/HEAD/<path>`
- * and that URL serves `.svg` as `image/svg+xml`, so the same file plays on both
- * sites from the same relative link. What survives in that setting is narrow and
- * worth stating exactly:
+ * What survives that is narrow, and worth stating exactly:
  *
  *   SMIL <animate> / <set>      plays   - markup, not script
  *   inline <style>, @keyframes  applies - style-src 'unsafe-inline'
- *   <script>                    blocked - default-src 'none'
+ *   <script>                    blocked - default-src 'none', and `sandbox`
  *   anything fetched            blocked - fonts, tiles, external images
+ *
+ * Not camo. `camo.githubusercontent.com` is GitHub's proxy for images hosted on
+ * someone else's domain; an image committed in the repository never goes near
+ * it. The distinction does not change a line of what follows - the policy is
+ * just as strict either way - but a comment that names the wrong mechanism
+ * sends the next person to the wrong documentation.
  *
  * So the output is a flipbook. Every frame is drawn by the same `drawGame` the
  * browser host uses, and each frame is a <g> that SMIL switches on for its slot.
