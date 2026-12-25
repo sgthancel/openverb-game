@@ -53,7 +53,7 @@
     "schema": "node --experimental-strip-types scripts/build-schema.mts",
     "docs:authoring": "node --experimental-strip-types scripts/build-authoring-reference.mts",
     "demo:build": "node scripts/build-demo.mjs",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "npm run check",
     "prepare": "npm run build"
   },
   "dependencies": {
