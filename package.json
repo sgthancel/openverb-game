@@ -31,7 +31,9 @@
     "examples/action-terminal.ov",
     "examples/action-terminal.route.json",
     "examples/collect-and-finish.ov",
-    "examples/collect-and-finish.route.json"
+    "examples/collect-and-finish.route.json",
+    "examples/somewhere-to-sleep.ov",
+    "examples/somewhere-to-sleep.route.json"
   ],
   "sideEffects": false,
   "scripts": {
@@ -69,6 +71,7 @@
     "url": "git+https://github.com/sgthancel/openverb-game.git"
   },
   "homepage": "https://openverb.org",
+  "bugs": "https://github.com/sgthancel/openverb-game/issues",
   "license": "MIT",
   "keywords": [
     "openverb",

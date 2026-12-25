@@ -67,6 +67,8 @@ for (const path of [
   // too, even though it is not a link.
   "examples/action-terminal.route.json",
   "examples/collect-and-finish.route.json",
+  "examples/somewhere-to-sleep.ov",
+  "examples/somewhere-to-sleep.route.json",
   "LICENSE",
   "README.md",
 ]) {

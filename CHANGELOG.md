@@ -64,10 +64,23 @@ First release. A game is an `.ov` document, and this plays it.
   finishes the game is refused. Every other check can pass while it is true,
   and the only symptom is a player wandering a room forever.
 
-- **Two example games**, played by the same code. *Help the AI Choose* makes
-  the route part of the question — three terminals in three bays, and the wrong
-  bay is already a wrong answer. *Three Coins* has no dialogs at all, and
-  exists to show the engine is not the first game in disguise.
+- **Three example games**, played by the same code.
+
+  *Somewhere to Sleep* adapts a GeoGazette motion story about vehicular
+  homelessness — ten scenes, 368 annotations, no map tiles. The story already
+  drew the town; the game hands you the wheel. Its scoring is the story's own
+  arithmetic (scene six totals the cost of looking as "Market 15 · Curb 10 ·
+  Private 20") and its win condition is the story's thesis: a designated site
+  refuses you until a space has been assigned, because "Do not arrive on an
+  assumption" is a rule you can implement rather than caption. Two endings —
+  the gate closes at eleven, and learning the town takes time. Minutes are the
+  only number; nothing is scored as points.
+
+  *Help the AI Choose* makes the route part of the question — three terminals
+  in three bays, and the wrong bay is already a wrong answer.
+
+  *Three Coins* has no dialogs at all, and exists to show the engine is not
+  the first game in disguise.
 
 ### Known limitations
 

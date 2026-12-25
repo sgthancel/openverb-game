@@ -1,13 +1,16 @@
 /**
- * Play both bundled games to their ending, with nothing but input.
+ * Play all three bundled games to their ending, with nothing but input.
  *
  * This is the check the whole package exists to pass. Everything else proves a
  * part works; this proves a document is a game - that a player holding arrow
  * keys can get from the start to an outcome, and that the engine knew when
  * they had.
  *
- * The second fixture is run by the same code with nothing changed, which is
+ * The other fixtures run through the same code with nothing changed, which is
  * the only way to show the first game is not secretly built into the runtime.
+ * They were chosen to be unlike it: one has no dialogs at all, and one is a
+ * documentary adapted from a motion story, where the win condition is an
+ * order of operations rather than an answer.
  */
 
 import { readFileSync } from "node:fs"
@@ -159,9 +162,77 @@ console.log("\nexamples/collect-and-finish.ov")
   else pass(`finished won at tick ${end.tick} with ${end.variables.coins} coins`)
 }
 
+/* ─── The third fixture: both endings, and the order that decides which ── */
+
+/**
+ * This one is played by its shipped route rather than by a hand-written walk,
+ * because the route file is itself a thing that can rot. If the map moves and
+ * the route stops reaching the lots, this fails - which is what happened the
+ * first time it was written, and the reason it is checked here rather than
+ * trusted.
+ *
+ * Both endings are played. A game with an unreachable ending is a game with
+ * an ending nobody has read, and `no-finish` only catches the case where
+ * there is no ending at all.
+ */
+const drive = (file: string, swap: Record<string, string> = {}) => {
+  const game = open("examples/somewhere-to-sleep.ov")
+  const route = JSON.parse(readFileSync(file, "utf8")) as Array<Record<string, never>>
+  for (const raw of route) {
+    const step = raw as unknown as {
+      hold?: string
+      ticks?: number
+      wait?: number
+      choice?: [string, string]
+    }
+    if (step.choice) {
+      const [dialogId, optionId] = step.choice
+      game.step({ choice: { dialogId, optionId: swap[optionId + "@" + dialogId] ?? swap[dialogId] ?? optionId } })
+    } else if (step.wait) {
+      for (let i = 0; i < step.wait; i++) game.step()
+    } else {
+      for (let i = 0; i < (step.ticks ?? 0); i++) game.step({ directions: { [step.hold!]: true } })
+    }
+  }
+  return game.getSnapshot()
+}
+
+console.log("\nexamples/somewhere-to-sleep.ov")
+{
+  const won = drive("examples/somewhere-to-sleep.route.json")
+  if (won.status !== "won") fail(`the shipped route finished ${won.status}, not won`)
+  else pass(`the shipped route reached the site at tick ${won.tick}`)
+
+  /**
+   * The story's own arithmetic. Scene six of the source document totals the
+   * cost of looking as "Market 15 · Curb 10 · Private 20". The route visits
+   * all three, asks the owner (5), and is turned away at the gate once (10).
+   */
+  if (won.variables.minutes !== 60) fail(`spent ${won.variables.minutes} minutes, expected 60`)
+  else pass("spent 60 minutes — 15 + 10 + 20 + 5 + 10, the story's own numbers")
+
+  if (won.variables.confirmed !== true) fail("won without a confirmed space")
+  else pass("the space was arranged before arriving, not on arrival")
+
+  for (const seen of ["seen_market", "seen_curb", "seen_private"]) {
+    if (won.variables[seen] !== true) fail(`the route never reached ${seen.slice(5)}`)
+  }
+  pass("the route reaches all three refusals")
+
+  /** Sleeping where you should not costs enough to miss the gate. */
+  const lost = drive("examples/somewhere-to-sleep.route.json", {
+    d_market: "stay",
+    d_curb: "stay",
+    d_private: "stay",
+  })
+  if (lost.status !== "lost") fail(`parking everywhere finished ${lost.status}, not lost`)
+  else pass(`parking at all three lots arrives too late — ${lost.variables.minutes} minutes`)
+  if ((lost.variables.minutes as number) < 75) fail("the losing route did not actually pass the deadline")
+}
+
 console.log("")
 if (failures) {
   console.error(`${failures} failure(s)`)
   process.exit(1)
 }
-console.log("Both games played to their ending.")
+console.log("All three games played to their endings.")

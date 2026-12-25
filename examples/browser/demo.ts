@@ -10,8 +10,10 @@
 import { mountGame, type MountedGame } from "../../src/browser"
 import actionTerminal from "./action-terminal.ov.txt"
 import collectAndFinish from "./collect-and-finish.ov.txt"
+import somewhereToSleep from "./somewhere-to-sleep.ov.txt"
 
 const BUNDLED: Record<string, string> = {
+  "Somewhere to Sleep": somewhereToSleep,
   "Help the AI Choose": actionTerminal,
   "Three Coins": collectAndFinish,
 }
@@ -60,4 +62,4 @@ file.addEventListener("change", async () => {
   file.value = ""
 })
 
-play(BUNDLED["Help the AI Choose"], "Help the AI Choose")
+play(BUNDLED["Somewhere to Sleep"], "Somewhere to Sleep")

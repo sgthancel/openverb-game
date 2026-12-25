@@ -1,0 +1,21 @@
+[
+  { "hold": "right", "ticks": 120 },
+  { "wait": 2 },
+  { "choice": ["d_market", "leave"] },
+
+  { "hold": "right", "ticks": 120 },
+  { "wait": 2 },
+  { "choice": ["d_curb", "leave"] },
+
+  { "hold": "down", "ticks": 60 },
+  { "hold": "right", "ticks": 20 },
+  { "wait": 2 },
+  { "choice": ["d_private", "ask"] },
+
+  { "hold": "down", "ticks": 59 },
+  { "hold": "left", "ticks": 210 },
+  { "wait": 2 },
+  { "choice": ["d_services", "program"] },
+
+  { "hold": "right", "ticks": 170 }
+]

@@ -1,0 +1,683 @@
+name: somewhere-to-sleep
+version: 1.0.0
+profile: game
+game:
+  title: Somewhere to Sleep
+  description: >-
+    Your shift ended at nine and you live in your van. Drive the fictional town,
+    read the signs, and find a place you are actually allowed to rest. Adapted
+    from the GeoGazette motion story "Homelessness and Parking: The Search for
+    Somewhere to Sleep". A fictional town. Not a real parking map, and not
+    parking advice.
+  status_variables: [minutes]
+  instructions: >-
+    Arrows or WASD to drive. Signs open when you pull into a lot. The clock
+    counts minutes spent searching.
+
+# The third fixture, and the one that justifies the engine.
+#
+# The other two are shaped around their mechanic: a quiz with walking, and a
+# collection loop. This one started from a document that already existed - a
+# ten-scene motion story about vehicular homelessness, 368 annotations, no map
+# tiles - and asks what it becomes when the viewer is given the wheel.
+#
+# The story's own arithmetic is the scoring. Scene six totals the cost of
+# looking: "Market 15 · Curb 10 · Private 20" - forty-five minutes spent
+# finding out you cannot stay. Those are the numbers charged here, on entry,
+# because the time is spent whether or not you try to sleep.
+#
+# The story's thesis is the win condition. Scene seven is a designated site
+# with "clear conditions", and its instruction is "Do not arrive on an
+# assumption." So the safe lot turns you away until you have been to the
+# service centre and been assigned a space. A player's first instinct is to
+# drive straight to the one place that sounds welcoming. Being turned away
+# there is the lesson, and it is a mechanic rather than a caption.
+#
+# Nothing here is scored as points. Minutes are the only number, which is the
+# number the story chose, and the ending says what the story says.
+
+world:
+  width: 960
+  height: 540
+  background: "#0B1420"
+
+settings:
+  player_id: van
+
+variables:
+  minutes:
+    type: integer
+    initial: 0
+    min: 0
+    max: 600
+  confirmed:
+    type: boolean
+    initial: false
+  seen_market:
+    type: boolean
+    initial: false
+  seen_curb:
+    type: boolean
+    initial: false
+  seen_private:
+    type: boolean
+    initial: false
+
+entities:
+  # ---------------------------------------------------------------- ground
+  - id: ground
+    position: [0, 0]
+    z: -30
+    visuals:
+      - id: slab
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [960, 0], [960, 540], [0, 540], [0, 0]]]
+        style: { color: "#0B1420", fill_color: "#101E27", fill_opacity: 1 }
+
+  # The roads are drawn, not enforced. Nothing stops the van crossing a verge,
+  # which is true of a van and avoids a navigation puzzle the story is not about.
+  - id: road_v_west
+    position: [300, 0]
+    z: -20
+    visuals:
+      - id: tarmac
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [60, 0], [60, 540], [0, 540], [0, 0]]]
+        style: { color: "#26343D", fill_color: "#3B4C57", fill_opacity: 1 }
+      - id: centre
+        kind: line
+        geometry:
+          type: LineString
+          coordinates: [[30, 20], [30, 220]]
+        style: { color: "#667986", weight: 1, dash: "8 10" }
+
+  - id: road_v_east
+    position: [620, 0]
+    z: -20
+    visuals:
+      - id: tarmac
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [60, 0], [60, 540], [0, 540], [0, 0]]]
+        style: { color: "#26343D", fill_color: "#3B4C57", fill_opacity: 1 }
+      - id: centre
+        kind: line
+        geometry:
+          type: LineString
+          coordinates: [[30, 300], [30, 520]]
+        style: { color: "#667986", weight: 1, dash: "8 10" }
+
+  - id: road_h
+    position: [0, 230]
+    z: -19
+    visuals:
+      - id: tarmac
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [960, 0], [960, 60], [0, 60], [0, 0]]]
+        style: { color: "#26343D", fill_color: "#3B4C57", fill_opacity: 1 }
+      - id: centre
+        kind: line
+        geometry:
+          type: LineString
+          coordinates: [[20, 30], [280, 30]]
+        style: { color: "#667986", weight: 1, dash: "8 10" }
+      - id: centre2
+        kind: line
+        geometry:
+          type: LineString
+          coordinates: [[700, 30], [940, 30]]
+        style: { color: "#667986", weight: 1, dash: "8 10" }
+
+  # ------------------------------------------------------------------ work
+  - id: work
+    position: [30, 25]
+    z: 2
+    body: { kind: solid, bounds: [0, 0, 200, 110] }
+    visuals:
+      - id: roof
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [200, 0], [200, 110], [0, 110], [0, 0]]]
+        style: { color: "#526A78", fill_color: "#2B4654", fill_opacity: 1 }
+      - id: name
+        kind: text
+        geometry: { type: Point, coordinates: [100, 55] }
+        style: { color: "#F4F2EA" }
+        label: WORK
+        emphasis: body
+
+  - id: work_lot
+    position: [30, 145]
+    z: 1
+    visuals:
+      - id: apron
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [200, 0], [200, 70], [0, 70], [0, 0]]]
+        style: { color: "#52626C", fill_color: "#253844", fill_opacity: 1 }
+      - id: note
+        kind: text
+        geometry: { type: Point, coordinates: [100, 88] }
+        style: { color: "#8699A5" }
+        label: YOUR SHIFT ENDED AT NINE
+        emphasis: caption
+
+  # ----------------------------------------------------------- supermarket
+  - id: market
+    position: [380, 25]
+    z: 2
+    body: { kind: solid, bounds: [0, 0, 220, 105] }
+    visuals:
+      - id: roof
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [220, 0], [220, 105], [0, 105], [0, 0]]]
+        style: { color: "#526A78", fill_color: "#2B4654", fill_opacity: 1 }
+      - id: name
+        kind: text
+        geometry: { type: Point, coordinates: [110, 52] }
+        style: { color: "#F4F2EA" }
+        label: SUPERMARKET
+        emphasis: body
+
+  - id: market_lot
+    position: [380, 145]
+    z: 1
+    trigger: { bounds: [0, 0, 220, 70] }
+    visuals:
+      - id: apron
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [220, 0], [220, 70], [0, 70], [0, 0]]]
+        style: { color: "#52626C", fill_color: "#253844", fill_opacity: 1 }
+      - id: sign
+        kind: text
+        geometry: { type: Point, coordinates: [110, 35] }
+        style: { color: "#B1C0CA" }
+        label: CUSTOMER PARKING
+        emphasis: caption
+
+  # ------------------------------------------------------------ public curb
+  - id: curb
+    position: [690, 40]
+    z: 1
+    trigger: { bounds: [0, 0, 80, 160] }
+    visuals:
+      - id: strip
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [80, 0], [80, 160], [0, 160], [0, 0]]]
+        style: { color: "#52626C", fill_color: "#22323C", fill_opacity: 1 }
+      - id: sign
+        kind: text
+        geometry: { type: Point, coordinates: [40, 80] }
+        style: { color: "#B1C0CA" }
+        label: PUBLIC CURB
+        emphasis: caption
+
+  - id: homes
+    position: [790, 40]
+    z: 2
+    body: { kind: solid, bounds: [0, 0, 140, 160] }
+    visuals:
+      - id: block
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [140, 0], [140, 160], [0, 160], [0, 0]]]
+        style: { color: "#788177", fill_color: "#45504A", fill_opacity: 1 }
+      - id: eaves
+        kind: line
+        geometry:
+          type: LineString
+          coordinates: [[0, 80], [140, 80]]
+        style: { color: "#849184", weight: 1.4 }
+      - id: name
+        kind: text
+        geometry: { type: Point, coordinates: [70, 40] }
+        style: { color: "#C6CFC6" }
+        label: HOMES
+        emphasis: caption
+
+  # --------------------------------------------------------------- services
+  - id: services
+    position: [30, 330]
+    z: 2
+    body: { kind: solid, bounds: [0, 0, 200, 110] }
+    visuals:
+      - id: roof
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [200, 0], [200, 110], [0, 110], [0, 0]]]
+        style: { color: "#6A7F8C", fill_color: "#32505E", fill_opacity: 1 }
+      - id: name
+        kind: text
+        geometry: { type: Point, coordinates: [100, 48] }
+        style: { color: "#F4F2EA" }
+        label: SERVICES
+        emphasis: body
+      - id: hours
+        kind: text
+        geometry: { type: Point, coordinates: [100, 74] }
+        style: { color: "#B1C0CA" }
+        label: RESTROOMS · SUPPORT · HOURS VARY
+        emphasis: caption
+
+  - id: services_door
+    position: [30, 450]
+    z: 1
+    trigger: { bounds: [0, 0, 200, 70] }
+    visuals:
+      - id: apron
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [200, 0], [200, 70], [0, 70], [0, 0]]]
+        style: { color: "#52626C", fill_color: "#253844", fill_opacity: 1 }
+      - id: sign
+        kind: text
+        geometry: { type: Point, coordinates: [100, 35] }
+        style: { color: "#B1C0CA" }
+        label: ASK ABOUT ELIGIBILITY
+        emphasis: caption
+
+  # -------------------------------------------------------------- town green
+  - id: green
+    position: [380, 320]
+    z: 1
+    body: { kind: solid, bounds: [0, 0, 220, 180] }
+    visuals:
+      - id: grass
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [220, 0], [220, 180], [0, 180], [0, 0]]]
+        style: { color: "#3C5E56", fill_color: "#294B43", fill_opacity: 1 }
+      - id: tree0
+        kind: circle
+        geometry: { type: Point, coordinates: [55, 55] }
+        radius: 22
+        style: { color: "#477D6B", fill_color: "#396D5E", fill_opacity: 1 }
+      - id: tree1
+        kind: circle
+        geometry: { type: Point, coordinates: [160, 95] }
+        radius: 22
+        style: { color: "#477D6B", fill_color: "#396D5E", fill_opacity: 1 }
+      - id: tree2
+        kind: circle
+        geometry: { type: Point, coordinates: [80, 135] }
+        radius: 22
+        style: { color: "#477D6B", fill_color: "#396D5E", fill_opacity: 1 }
+      - id: name
+        kind: text
+        geometry: { type: Point, coordinates: [110, 165] }
+        style: { color: "#9FB8AF" }
+        label: TOWN GREEN
+        emphasis: caption
+
+  # ------------------------------------------------------------ private lot
+  - id: private_lot
+    position: [700, 310]
+    z: 1
+    trigger: { bounds: [0, 0, 230, 80] }
+    visuals:
+      - id: apron
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [230, 0], [230, 80], [0, 80], [0, 0]]]
+        style: { color: "#6C5A52", fill_color: "#2E2A33", fill_opacity: 1 }
+      - id: sign
+        kind: text
+        geometry: { type: Point, coordinates: [115, 30] }
+        style: { color: "#D9B9A8" }
+        label: PRIVATE PROPERTY
+        emphasis: caption
+      - id: sign2
+        kind: text
+        geometry: { type: Point, coordinates: [115, 54] }
+        style: { color: "#D9B9A8" }
+        label: ASK FIRST
+        emphasis: caption
+
+  # ------------------------------------------------------------ safe parking
+  - id: safe_lot
+    position: [700, 440]
+    z: 1
+    trigger: { bounds: [0, 0, 230, 80] }
+    visuals:
+      - id: apron
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [230, 0], [230, 80], [0, 80], [0, 0]]]
+        style: { color: "#6CD3C1", fill_color: "#1E4A47", fill_opacity: 1 }
+      - id: sign
+        kind: text
+        geometry: { type: Point, coordinates: [115, 28] }
+        style: { color: "#9FE6D8" }
+        label: DESIGNATED SAFE PARKING
+        emphasis: caption
+      - id: sign2
+        kind: text
+        geometry: { type: Point, coordinates: [115, 52] }
+        style: { color: "#7FC9BC" }
+        label: AUTHORIZED SITE · CLEAR CONDITIONS
+        emphasis: caption
+
+  # ------------------------------------------------------------------ notes
+  - id: disclaimer
+    position: [480, 522]
+    z: 6
+    visuals:
+      - id: text
+        kind: text
+        geometry: { type: Point, coordinates: [0, 0] }
+        style: { color: "#5C707C" }
+        label: FICTIONAL TOWN · NOT A REAL PARKING MAP
+        emphasis: caption
+
+  - id: question
+    position: [480, 262]
+    z: 6
+    visuals:
+      - id: text
+        kind: text
+        geometry: { type: Point, coordinates: [0, 0] }
+        style: { color: "#8699A5" }
+        label: WHERE DO I REST TONIGHT?
+        emphasis: caption
+
+  # -------------------------------------------------------------------- van
+  - id: van
+    position: [110, 168]
+    z: 5
+    body: { kind: dynamic, bounds: [0, 0, 34, 22] }
+    controller: { kind: top_down, speed: 170 }
+    visuals:
+      - id: shell
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [34, 0], [34, 22], [0, 22], [0, 0]]]
+        style: { color: "#F0C987", fill_color: "#E6A94C", fill_opacity: 1 }
+      - id: screen
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[24, 3], [32, 3], [32, 19], [24, 19], [24, 3]]]
+        style: { color: "#2A3340", fill_color: "#2A3340", fill_opacity: 1 }
+
+dialogs:
+  - id: d_market
+    title: Supermarket lot
+    prompt: >-
+      The sign says CUSTOMER PARKING — during business hours. The store closed
+      an hour ago and the lot is nearly empty.
+    options:
+      - { id: stay, label: "Stay the night anyway" }
+      - { id: leave, label: "Drive on" }
+
+  - id: d_curb
+    title: Public curb
+    prompt: >-
+      A residential street. The posted sign reads NO OVERNIGHT PARKING, 10PM
+      TO 6AM. The block behind it has no sign at all.
+    options:
+      - { id: stay, label: "Park here and sleep" }
+      - { id: leave, label: "Drive on" }
+
+  - id: d_private
+    title: Private lot
+    prompt: >-
+      PRIVATE PROPERTY — ASK FIRST. There is a light on in the office at the
+      back of the lot.
+    options:
+      - { id: ask, label: "Knock and ask" }
+      - { id: stay, label: "Park without asking" }
+      - { id: leave, label: "Drive on" }
+
+  - id: d_services
+    title: Service centre
+    prompt: >-
+      Open late on weekdays. There is a counter, a restroom, and a noticeboard
+      with a phone number on it.
+    options:
+      - { id: program, label: "Ask about overnight parking" }
+      - { id: restroom, label: "Use the restroom and go" }
+      - { id: leave, label: "Drive on" }
+
+rules:
+  # ------------------------------------------------------------------ start
+  - id: opening
+    on: { event: start }
+    do:
+      - type: feedback
+        message: >-
+          Nine at night. A quarter tank. Having a car is not the same as having
+          a home — but it is what you have, so the question is where you are
+          allowed to put it. Read the signs. They are not all the same.
+
+  # ------------------------------------------------------- the supermarket
+  #
+  # Entry costs the minutes whether or not you try to sleep, because the time
+  # is spent getting there and finding out. The story's scene six totals
+  # exactly this: Market 15, Curb 10, Private 20.
+  - id: market-first
+    on: { event: trigger_enter, trigger_id: market_lot }
+    when:
+      all: [{ var: seen_market, op: eq, value: false }]
+    do:
+      - { type: set, var: seen_market, value: true }
+      - { type: add, var: minutes, value: 15 }
+      - { type: open_dialog, dialog_id: d_market }
+
+  - id: market-again
+    on: { event: trigger_enter, trigger_id: market_lot }
+    when:
+      all: [{ var: seen_market, op: eq, value: true }]
+    do:
+      - { type: open_dialog, dialog_id: d_market }
+
+  - id: market-stay
+    on: { event: choice, dialog_id: d_market, option_id: stay }
+    do:
+      - { type: add, var: minutes, value: 20 }
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          A knock on the window a little after midnight. He is polite about it.
+          "Sorry, not overnight." Twenty more minutes gone, and you are driving
+          again with less fuel than you started with.
+
+  - id: market-leave
+    on: { event: choice, dialog_id: d_market, option_id: leave }
+    do:
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          Customer parking means while you are a customer. You were, this
+          afternoon. You are not now.
+
+  # ------------------------------------------------------- the public curb
+  - id: curb-first
+    on: { event: trigger_enter, trigger_id: curb }
+    when:
+      all: [{ var: seen_curb, op: eq, value: false }]
+    do:
+      - { type: set, var: seen_curb, value: true }
+      - { type: add, var: minutes, value: 10 }
+      - { type: open_dialog, dialog_id: d_curb }
+
+  - id: curb-again
+    on: { event: trigger_enter, trigger_id: curb }
+    when:
+      all: [{ var: seen_curb, op: eq, value: true }]
+    do:
+      - { type: open_dialog, dialog_id: d_curb }
+
+  - id: curb-stay
+    on: { event: choice, dialog_id: d_curb, option_id: stay }
+    do:
+      - { type: add, var: minutes, value: 20 }
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          Headlights in the mirror at two. No ticket this time, just a window
+          rolled down and an instruction to move along. Rules vary by block,
+          and the only way to learn which block is which is at two in the
+          morning.
+
+  - id: curb-leave
+    on: { event: choice, dialog_id: d_curb, option_id: leave }
+    do:
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          The unsigned block might be fine. Might. You have been wrong about
+          an unsigned block before.
+
+  # ------------------------------------------------------- the private lot
+  - id: private-first
+    on: { event: trigger_enter, trigger_id: private_lot }
+    when:
+      all: [{ var: seen_private, op: eq, value: false }]
+    do:
+      - { type: set, var: seen_private, value: true }
+      - { type: add, var: minutes, value: 20 }
+      - { type: open_dialog, dialog_id: d_private }
+
+  - id: private-again
+    on: { event: trigger_enter, trigger_id: private_lot }
+    when:
+      all: [{ var: seen_private, op: eq, value: true }]
+    do:
+      - { type: open_dialog, dialog_id: d_private }
+
+  - id: private-ask
+    on: { event: choice, dialog_id: d_private, option_id: ask }
+    do:
+      - { type: add, var: minutes, value: 5 }
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          "May I park here overnight?" He thinks about it, and he is not unkind
+          about it. "Sorry, not overnight — insurance." Five minutes, and a
+          straight answer. That is worth more than an empty space you have to
+          guess about.
+
+  - id: private-stay
+    on: { event: choice, dialog_id: d_private, option_id: stay }
+    do:
+      - { type: add, var: minutes, value: 25 }
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          You wake to a tow notice under the wiper and a camera on the pole you
+          had not noticed. Permission cannot be assumed. Twenty-five minutes,
+          and a worse morning than the one you were already going to have.
+
+  - id: private-leave
+    on: { event: choice, dialog_id: d_private, option_id: leave }
+    do:
+      - { type: close_dialog }
+      - type: feedback
+        message: An empty space is not an invitation. You already knew that one.
+
+  # --------------------------------------------------------- the programme
+  - id: services-open
+    on: { event: trigger_enter, trigger_id: services_door }
+    do:
+      - { type: open_dialog, dialog_id: d_services }
+
+  - id: services-ask
+    on: { event: choice, dialog_id: d_services, option_id: program }
+    do:
+      - { type: set, var: confirmed, value: true }
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          There is an authorized site on the south side. She checks eligibility,
+          writes a space number on a card, and tells you to be in before
+          eleven. "Do not arrive on an assumption — a space there is assigned,
+          not found." Drive to the teal lot.
+
+  - id: services-restroom
+    on: { event: choice, dialog_id: d_services, option_id: restroom }
+    do:
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          Water, a mirror, a door that locks. Small things, and not small at
+          all. But you still have nowhere to put the van tonight — and the
+          counter is right there.
+
+  - id: services-leave
+    on: { event: choice, dialog_id: d_services, option_id: leave }
+    do:
+      - { type: close_dialog }
+      - type: feedback
+        message: >-
+          You have driven past this building for a month without going in.
+          Tonight is the same as the other nights, so far.
+
+  # ------------------------------------------------------- the designated site
+  #
+  # This is the whole game. The lot looks like the obvious answer and refuses
+  # you, because the thing that makes it workable is arranged in advance and
+  # not on arrival. Order matters, and the order is the point.
+  - id: safe-unconfirmed
+    on: { event: trigger_enter, trigger_id: safe_lot }
+    when:
+      all: [{ var: confirmed, op: eq, value: false }]
+    do:
+      - { type: add, var: minutes, value: 10 }
+      - type: feedback
+        message: >-
+          The gate is down and a sign lists a phone number and an intake
+          address. Authorized site, clear conditions — and none of the
+          conditions are met by turning up. A space here is assigned, not
+          found. Somebody has to put your name against it first.
+
+  - id: safe-too-late
+    on: { event: trigger_enter, trigger_id: safe_lot }
+    when:
+      all:
+        - { var: confirmed, op: eq, value: true }
+        - { var: minutes, op: gte, value: 75 }
+    do:
+      - type: finish
+        outcome: lost
+        message: >-
+          The gate is down. It closes at eleven and you were told that. You
+          spent the evening finding out where you could not stay, and the one
+          place that had a space for you needed you to arrive before you had
+          finished learning that. Tomorrow the cycle begins again.
+
+  - id: safe-arrive
+    on: { event: trigger_enter, trigger_id: safe_lot }
+    when:
+      all:
+        - { var: confirmed, op: eq, value: true }
+        - { var: minutes, op: lt, value: 75 }
+    do:
+      - type: finish
+        outcome: won
+        message: >-
+          Space seven. Lit, level, and expected — a restroom until ten, and
+          nobody coming to knock. You sleep. Parking is not a home, and this is
+          not one. But tonight you know where you are allowed to be, and you
+          knew it before you arrived.

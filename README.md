@@ -89,18 +89,41 @@ const game = mountGame(document.getElementById("game")!, { source })
 // game.pause(), game.restart(), game.dispose()
 ```
 
-## The two bundled games
+## The three bundled games
 
-| | [action-terminal.ov](examples/action-terminal.ov) | [collect-and-finish.ov](examples/collect-and-finish.ov) |
-|---|---|---|
-| | *Help the AI Choose* | *Three Coins* |
-| what you do | walk to the terminal that handles a request, then pick the action | collect three coins, then leave by the door |
-| uses | dialogs, staged guards, swapped text | no dialogs at all, hidden entities, circles |
-| proves | navigation and choice are both part of the answer | the engine is not the first game in disguise |
+| | [somewhere-to-sleep.ov](examples/somewhere-to-sleep.ov) | [action-terminal.ov](examples/action-terminal.ov) | [collect-and-finish.ov](examples/collect-and-finish.ov) |
+|---|---|---|---|
+| | *Somewhere to Sleep* | *Help the AI Choose* | *Three Coins* |
+| what you do | drive a van around a town at night looking for somewhere you are allowed to park | walk to the terminal that handles a request, then pick the action | collect three coins, then leave by the door |
+| uses | two endings, a deadline, boolean guards, dashed road markings | dialogs, staged guards, swapped text | no dialogs at all, hidden entities, circles |
+| proves | a motion story becomes a game without changing the renderer | navigation and choice are both part of the answer | the engine is not the first game in disguise |
 
-The first one makes **where you walk** part of the question: three terminals in
-three bays, and choosing the wrong bay is already a wrong answer. A quiz with a
-walk attached would not have tested anything about a game engine.
+### Somewhere to Sleep
+
+Adapted from the GeoGazette motion story *Homelessness and Parking: The Search
+for Somewhere to Sleep* — ten scenes, 368 annotations, no map tiles. The story
+already drew this town; the game hands you the wheel.
+
+Its scoring is the story's own arithmetic. Scene six totals the cost of
+looking as **"Market 15 · Curb 10 · Private 20"**, and those are the minutes
+charged here, on arrival, because the time is spent whether or not you try to
+sleep. Minutes are the only number. Nothing is scored as points.
+
+Its win condition is the story's thesis. Scene seven shows a designated site
+with clear conditions and the instruction **"Do not arrive on an assumption."**
+So the safe lot turns you away until you have been to the service centre and
+been assigned a space. The first instinct is to drive straight to the one place
+that sounds welcoming; being refused there is the lesson, and it is a mechanic
+rather than a caption. Spend too long learning it and the gate closes at
+eleven — which is the second ending.
+
+A fictional town. Not a real parking map, and not parking advice.
+
+### Help the AI Choose
+
+Makes **where you walk** part of the question: three terminals in three bays,
+and choosing the wrong bay is already a wrong answer. A quiz with a walk
+attached would not have tested anything about a game engine.
 
 Every action identifier in it is invented and prefixed `demo.`. Nothing
 executes, nothing is created and nothing is sent.
@@ -108,9 +131,9 @@ executes, nothing is created and nothing is sent.
 ## Running it
 
 ```sh
-ov-game validate examples/action-terminal.ov
-ov-game inspect  examples/action-terminal.ov
-ov-game simulate examples/action-terminal.ov --script examples/action-terminal.route.json
+ov-game validate examples/somewhere-to-sleep.ov
+ov-game inspect  examples/somewhere-to-sleep.ov
+ov-game simulate examples/somewhere-to-sleep.ov --script examples/somewhere-to-sleep.route.json
 ov-game brief            # hand this to whatever writes your documents
 ov-game capabilities     # what this version runs, and what it ignores
 ```
@@ -185,12 +208,14 @@ npm run check
 
 Builds, then: the capability registry against the runtime, collisions against
 tunnelling and corner slides, the interpreter against ordering and determinism,
-the validator against every refusal, both games played to their ending, the
-Motion adapter drawing real frames, and the tarball against what the README
-promises.
+the validator against every refusal, all three games played to their endings
+(including both endings of the third), the Motion adapter drawing real frames,
+the demonstration page against being openable from disk, and the tarball
+against what the README promises.
 
 ## Licence
 
-MIT. Both example games are original.
+MIT. All three example games are original. *Somewhere to Sleep* adapts a
+GeoGazette motion story by the same author.
 
 [motion]: https://www.npmjs.com/package/@openverb/motion
