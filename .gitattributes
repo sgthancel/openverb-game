@@ -1,0 +1,6 @@
+# The recordings are compared byte for byte against freshly produced ones by
+# `npm run check:record`. They contain no newlines today, so nothing would
+# rewrite them — but if that ever changes, Git's end-of-line conversion would
+# fail the check on a fresh Windows clone and the failure would read as "the
+# game changed and the recording did not", which it would not have.
+docs/media/*.svg -text

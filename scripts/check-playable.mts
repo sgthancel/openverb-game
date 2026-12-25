@@ -175,8 +175,8 @@ console.log("\nexamples/collect-and-finish.ov")
  * an ending nobody has read, and `no-finish` only catches the case where
  * there is no ending at all.
  */
-const drive = (file: string, swap: Record<string, string> = {}) => {
-  const game = open("examples/somewhere-to-sleep.ov")
+const drive = (doc: string, file: string, swap: Record<string, string> = {}) => {
+  const game = open(doc)
   const route = JSON.parse(readFileSync(file, "utf8")) as Array<Record<string, never>>
   for (const raw of route) {
     const step = raw as unknown as {
@@ -197,9 +197,10 @@ const drive = (file: string, swap: Record<string, string> = {}) => {
   return game.getSnapshot()
 }
 
-console.log("\nexamples/somewhere-to-sleep.ov")
+const SLEEP = "examples/somewhere-to-sleep.ov"
+console.log(`\n${SLEEP}`)
 {
-  const won = drive("examples/somewhere-to-sleep.route.json")
+  const won = drive(SLEEP, "examples/somewhere-to-sleep.route.json")
   if (won.status !== "won") fail(`the shipped route finished ${won.status}, not won`)
   else pass(`the shipped route reached the site at tick ${won.tick}`)
 
@@ -220,7 +221,7 @@ console.log("\nexamples/somewhere-to-sleep.ov")
   pass("the route reaches all three refusals")
 
   /** Sleeping where you should not costs enough to miss the gate. */
-  const lost = drive("examples/somewhere-to-sleep.route.json", {
+  const lost = drive(SLEEP, "examples/somewhere-to-sleep.route.json", {
     d_market: "stay",
     d_curb: "stay",
     d_private: "stay",
@@ -230,9 +231,41 @@ console.log("\nexamples/somewhere-to-sleep.ov")
   if ((lost.variables.minutes as number) < 75) fail("the losing route did not actually pass the deadline")
 }
 
+console.log("\nexamples/night-circuit.ov")
+{
+  const CIRCUIT = "examples/night-circuit.ov"
+  const clean = drive(CIRCUIT, "examples/night-circuit.route.json")
+  if (clean.status !== "won") fail(`the shipped lap finished ${clean.status}, not won`)
+  else pass(`the shipped lap is clean — won at tick ${clean.tick}`)
+  if (clean.variables.checkpoints !== 3) fail(`passed ${clean.variables.checkpoints} checkpoints, expected 3`)
+  else pass("all three checkpoints, in order")
+  if (clean.variables.grit !== 0) fail(`the clean line touched the gravel ${clean.variables.grit} times`)
+  else pass("the wide line misses both gravel patches")
+
+  /**
+   * The gravel has to cost something, and the cost has to be a real decision.
+   *
+   * This drives the inside line: tight enough to clip both patches on the way
+   * round. If it ever stops losing, the hazard has become decoration — and if
+   * it stops being quicker than the clean lap, the choice it offers is not a
+   * choice. Both are asserted, because a trade-off nobody would take is the
+   * same as no trade-off.
+   */
+  const tight = drive(CIRCUIT, "examples/night-circuit.tight.route.json")
+  if (tight.status !== "lost") fail(`the inside line finished ${tight.status}, not lost`)
+  else pass(`the inside line clips the gravel twice and loses at tick ${tight.tick}`)
+  if (tight.variables.grit !== 2) fail(`the inside line picked up ${tight.variables.grit} grit, expected 2`)
+  if (tight.variables.checkpoints !== 3) fail("the inside line missed a checkpoint, so it is not a fair comparison")
+  if (tight.tick >= clean.tick) {
+    fail(`the inside line took ${tight.tick} ticks against the clean lap's ${clean.tick} — it is not actually quicker`)
+  } else {
+    pass(`and it really is quicker: ${tight.tick} ticks against ${clean.tick}`)
+  }
+}
+
 console.log("")
 if (failures) {
   console.error(`${failures} failure(s)`)
   process.exit(1)
 }
-console.log("All three games played to their endings.")
+console.log("All four games played to their endings.")

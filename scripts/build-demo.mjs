@@ -14,6 +14,7 @@ import { copyFileSync, readFileSync } from "node:fs"
 copyFileSync("examples/action-terminal.ov", "examples/browser/action-terminal.ov.txt")
 copyFileSync("examples/collect-and-finish.ov", "examples/browser/collect-and-finish.ov.txt")
 copyFileSync("examples/somewhere-to-sleep.ov", "examples/browser/somewhere-to-sleep.ov.txt")
+copyFileSync("examples/night-circuit.ov", "examples/browser/night-circuit.ov.txt")
 
 const result = await build({
   entryPoints: ["examples/browser/demo.ts"],

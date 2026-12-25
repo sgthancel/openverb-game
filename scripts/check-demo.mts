@@ -59,7 +59,7 @@ try {
  *    Motion's internals; the claim that belongs to this package is that its
  *    own code never reaches for the network, so that is what is checked.
  */
-for (const marker of ["profile: game", "Help the AI Choose", "Three Coins"]) {
+for (const marker of ["profile: game", "Help the AI Choose", "Three Coins", "Somewhere to Sleep", "Night Circuit"]) {
   check(js.includes(marker), `the bundle inlines ${JSON.stringify(marker)}`)
 }
 

@@ -1,0 +1,405 @@
+name: night-circuit
+version: 1.0.0
+profile: game
+game:
+  title: Night Circuit
+  description: >-
+    One lap of a closed circuit. Three checkpoints in order, then the finish —
+    and the fast line through the corners runs straight over the gravel.
+  status_variables: [checkpoints, grit]
+  instructions: >-
+    Arrows or WASD. Clockwise: right along the top, down, left along the
+    bottom, up to the finish. Clip the gravel twice and the lap is over.
+
+# The third shipped game, and the first whose subject is the driving itself.
+#
+# The other two are about reading: a terminal asks a question, a sign refuses
+# you overnight. This one has nothing to read. What it has is a line through a
+# corner, and two patches of gravel sitting exactly where the tempting line
+# goes - so the only decision in the game is how wide to take the apex, made
+# with a steering input rather than a menu.
+#
+# That makes it the clearest of the three to watch. A reader skimming a README
+# cannot see somebody thinking about a dialog, but they can see a car take a
+# corner, and they can see the checkpoint behind it turn green.
+world:
+  width: 960
+  height: 540
+  background: "#0B1118"
+
+settings:
+  player_id: car
+
+variables:
+  checkpoints:
+    type: integer
+    initial: 0
+    min: 0
+    max: 3
+  grit:
+    type: integer
+    initial: 0
+    min: 0
+    max: 9
+
+entities:
+  - id: asphalt
+    position: [0, 0]
+    z: -20
+    visuals:
+      - id: slab
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [960, 0], [960, 540], [0, 540], [0, 0]]]
+        style: { color: "#2A3842", fill_color: "#1A242C", fill_opacity: 1 }
+
+  # Dashed centre lines down each straight. `dash` is the one style property
+  # Motion gained in 0.8.0, and a road is the thing it was obviously for.
+  - id: markings
+    position: [0, 0]
+    z: -10
+    visuals:
+      - id: top
+        kind: line
+        geometry: { type: LineString, coordinates: [[210, 92], [750, 92]] }
+        style: { color: "#44525C", weight: 1.6, dash: [14, 12] }
+      - id: bottom
+        kind: line
+        geometry: { type: LineString, coordinates: [[210, 448], [750, 448]] }
+        style: { color: "#44525C", weight: 1.6, dash: [14, 12] }
+      - id: left
+        kind: line
+        geometry: { type: LineString, coordinates: [[127, 180], [127, 360]] }
+        style: { color: "#44525C", weight: 1.6, dash: [14, 12] }
+      - id: right
+        kind: line
+        geometry: { type: LineString, coordinates: [[833, 180], [833, 360]] }
+        style: { color: "#44525C", weight: 1.6, dash: [14, 12] }
+
+  # The barriers. Four of them, because a single ring polygon would be one
+  # entity with one box and the collider works in boxes.
+  - id: wall_n
+    position: [0, 0]
+    z: 1
+    body: { kind: solid, bounds: [0, 0, 960, 24] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [960, 0], [960, 24], [0, 24], [0, 0]]]
+        style: { color: "#6E7B84", fill_color: "#2F3A42", fill_opacity: 1, weight: 1.4 }
+
+  - id: wall_s
+    position: [0, 516]
+    z: 1
+    body: { kind: solid, bounds: [0, 0, 960, 24] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [960, 0], [960, 24], [0, 24], [0, 0]]]
+        style: { color: "#6E7B84", fill_color: "#2F3A42", fill_opacity: 1, weight: 1.4 }
+
+  - id: wall_w
+    position: [0, 0]
+    z: 1
+    body: { kind: solid, bounds: [0, 0, 24, 540] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [24, 0], [24, 540], [0, 540], [0, 0]]]
+        style: { color: "#6E7B84", fill_color: "#2F3A42", fill_opacity: 1, weight: 1.4 }
+
+  - id: wall_e
+    position: [936, 0]
+    z: 1
+    body: { kind: solid, bounds: [0, 0, 24, 540] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [24, 0], [24, 540], [0, 540], [0, 0]]]
+        style: { color: "#6E7B84", fill_color: "#2F3A42", fill_opacity: 1, weight: 1.4 }
+
+  - id: infield
+    position: [230, 160]
+    z: 0
+    body: { kind: solid, bounds: [0, 0, 500, 220] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [500, 0], [500, 220], [0, 220], [0, 0]]]
+        style: { color: "#2F5A4A", fill_color: "#1C3A30", fill_opacity: 1, weight: 1.6 }
+      - id: name
+        kind: text
+        label: INFIELD
+        emphasis: caption
+        geometry: { type: Point, coordinates: [250, 96] }
+      - id: hint
+        kind: text
+        label: "Three checkpoints, in order, then the finish."
+        emphasis: caption
+        geometry: { type: Point, coordinates: [250, 124] }
+
+  # The two patches that make the lap a decision instead of a drive. Both sit
+  # against the infield, on the inside of a corner - which is where the short
+  # way round goes. Nothing stops you taking it; it just costs.
+  - id: gravel_a
+    position: [736, 150]
+    z: 1
+    trigger: { bounds: [0, 0, 70, 70] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [70, 0], [70, 70], [0, 70], [0, 0]]]
+        style: { color: "#8A6B33", fill_color: "#4A3B22", fill_opacity: 1, weight: 1.4, dash: [6, 5] }
+
+  - id: gravel_b
+    position: [160, 320]
+    z: 1
+    trigger: { bounds: [0, 0, 70, 70] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [70, 0], [70, 70], [0, 70], [0, 0]]]
+        style: { color: "#8A6B33", fill_color: "#4A3B22", fill_opacity: 1, weight: 1.4, dash: [6, 5] }
+
+  # Each checkpoint is a pair: the one with the trigger, and the lit one that
+  # replaces it. Hiding the first is what stops a checkpoint counting twice,
+  # because `hidden` takes an entity's trigger with it.
+  - id: cp1
+    position: [770, 44]
+    z: 2
+    trigger: { bounds: [0, 0, 130, 96] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#4E6B7E", fill_color: "#2A3E4C", fill_opacity: 1, weight: 1.6 }
+      - id: name
+        kind: text
+        label: "1"
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  - id: cp1_done
+    position: [770, 44]
+    z: 2
+    hidden: true
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#7FE8C3", fill_color: "#14453A", fill_opacity: 1, weight: 1.8 }
+      - id: name
+        kind: text
+        label: "1 ✓"
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  - id: cp2
+    position: [770, 400]
+    z: 2
+    trigger: { bounds: [0, 0, 130, 96] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#4E6B7E", fill_color: "#2A3E4C", fill_opacity: 1, weight: 1.6 }
+      - id: name
+        kind: text
+        label: "2"
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  - id: cp2_done
+    position: [770, 400]
+    z: 2
+    hidden: true
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#7FE8C3", fill_color: "#14453A", fill_opacity: 1, weight: 1.8 }
+      - id: name
+        kind: text
+        label: "2 ✓"
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  - id: cp3
+    position: [60, 400]
+    z: 2
+    trigger: { bounds: [0, 0, 130, 96] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#4E6B7E", fill_color: "#2A3E4C", fill_opacity: 1, weight: 1.6 }
+      - id: name
+        kind: text
+        label: "3"
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  - id: cp3_done
+    position: [60, 400]
+    z: 2
+    hidden: true
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#7FE8C3", fill_color: "#14453A", fill_opacity: 1, weight: 1.8 }
+      - id: name
+        kind: text
+        label: "3 ✓"
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  - id: finish_shut
+    position: [60, 44]
+    z: 2
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#5A4A66", fill_color: "#2B2430", fill_opacity: 1, weight: 1.6 }
+      - id: name
+        kind: text
+        label: FINISH
+        emphasis: caption
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  - id: finish_open
+    position: [60, 44]
+    z: 2
+    hidden: true
+    trigger: { bounds: [0, 0, 130, 96] }
+    visuals:
+      - id: shape
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [130, 0], [130, 96], [0, 96], [0, 0]]]
+        style: { color: "#E6A94C", fill_color: "#3A2E12", fill_opacity: 1, weight: 2 }
+      - id: name
+        kind: text
+        label: FINISH
+        geometry: { type: Point, coordinates: [65, 48] }
+
+  # Started on the top straight rather than on the line, so the first thing
+  # that happens is driving rather than a trigger firing on tick zero.
+  - id: car
+    position: [300, 78]
+    z: 10
+    body: { kind: dynamic, bounds: [0, 0, 36, 22] }
+    controller: { kind: top_down, speed: 200 }
+    visuals:
+      - id: shell
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[0, 0], [36, 0], [36, 22], [0, 22], [0, 0]]]
+        style: { color: "#FF8A8A", fill_color: "#E04B4B", fill_opacity: 1, weight: 1.6 }
+      - id: glass
+        kind: polygon
+        geometry:
+          type: Polygon
+          coordinates: [[[22, 4], [32, 4], [32, 18], [22, 18], [22, 4]]]
+        style: { color: "#9FB4C0", fill_color: "#1A242C", fill_opacity: 1, weight: 1 }
+
+rules:
+  - id: pass-1
+    on: { event: trigger_enter, trigger_id: cp1 }
+    when:
+      all: [{ var: checkpoints, op: eq, value: 0 }]
+    do:
+      - { type: add, var: checkpoints, value: 1 }
+      - { type: hide, entity_id: cp1 }
+      - { type: show, entity_id: cp1_done }
+      - { type: feedback, message: "Checkpoint one. Down the right-hand straight." }
+
+  - id: pass-2
+    on: { event: trigger_enter, trigger_id: cp2 }
+    when:
+      all: [{ var: checkpoints, op: eq, value: 1 }]
+    do:
+      - { type: add, var: checkpoints, value: 1 }
+      - { type: hide, entity_id: cp2 }
+      - { type: show, entity_id: cp2_done }
+      - { type: feedback, message: "Two. Now left, along the bottom." }
+
+  - id: pass-3
+    on: { event: trigger_enter, trigger_id: cp3 }
+    when:
+      all: [{ var: checkpoints, op: eq, value: 2 }]
+    do:
+      - { type: add, var: checkpoints, value: 1 }
+      - { type: hide, entity_id: cp3 }
+      - { type: show, entity_id: cp3_done }
+      - { type: hide, entity_id: finish_shut }
+      - { type: show, entity_id: finish_open }
+      - { type: feedback, message: "Three. The line is open — up the left-hand side." }
+
+  # Out of order: the checkpoint stays where it is and says why.
+  - id: wrong-way
+    on: { event: trigger_enter, trigger_id: cp3 }
+    when:
+      all: [{ var: checkpoints, op: lt, value: 2 }]
+    do:
+      - { type: feedback, message: "Not yet — the checkpoints only count in order." }
+
+  - id: into-the-gravel-a
+    on: { event: trigger_enter, trigger_id: gravel_a }
+    do:
+      - { type: add, var: grit, value: 1 }
+      - { type: feedback, message: "Gravel. That apex was too tight." }
+
+  - id: into-the-gravel-b
+    on: { event: trigger_enter, trigger_id: gravel_b }
+    do:
+      - { type: add, var: grit, value: 1 }
+      - { type: feedback, message: "Gravel again. The tyres will not take much of that." }
+
+  # Two endings on one trigger. Rules fire in document order and `finish` is
+  # terminal, so the first one whose condition holds is the one that runs.
+  - id: clean-lap
+    on: { event: trigger_enter, trigger_id: finish_open }
+    when:
+      all: [{ var: grit, op: lte, value: 1 }]
+    do:
+      - { type: finish, outcome: won, message: "Lap complete. Three checkpoints, tyres intact." }
+
+  - id: ruined-tyres
+    on: { event: trigger_enter, trigger_id: finish_open }
+    when:
+      all: [{ var: grit, op: gte, value: 2 }]
+    do:
+      # Measured, not assumed: the tight line finishes in 512 ticks against the
+      # clean line's 593. It really is quicker. That is what makes the gravel a
+      # decision rather than a mistake, so the message says so.
+      - { type: finish, outcome: lost, message: "Across the line, and quicker — but on the rims. That is not a lap that counts." }
+
+attribution:
+  - Original example. The circuit is invented; any resemblance to a real one is accidental.

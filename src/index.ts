@@ -70,3 +70,5 @@ export function sortFindings(findings: Finding[]): Finding[] {
   const rank = (f: Finding) => (f.severity === "error" ? 0 : 1)
   return [...findings].sort((a, b) => rank(a) - rank(b))
 }
+
+export * from "./record"

@@ -13,7 +13,7 @@
  */
 
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 
 const require_ = createRequire(import.meta.url)
@@ -49,11 +49,32 @@ for (const path of [...new Set(promised)]) {
   check(files.includes(path), `the manifest points at ${path}`)
 }
 
-/** Everything the README points at, too. */
+/**
+ * Everything the README points at, too — but an image is not a link.
+ *
+ * A reader of the README on npm or GitHub never sees the tarball. Both resolve
+ * a relative path against the repository: GitHub serves it through camo, npm
+ * rewrites it to `raw.githubusercontent.com/<repo>/HEAD/<path>`. So what an
+ * image has to satisfy is that it is committed at that path, not that it was
+ * published — and the recordings deliberately are not published, because
+ * shipping 800 KB of animation to every `npm install` would be paying for a
+ * picture nobody installing the package is looking at.
+ *
+ * A `](...)` inside a fenced block is an example, not a link. The first version
+ * of this check demanded that `docs/media/my-game.svg` exist, which is a path
+ * out of a sample command in the instructions for recording your own game.
+ */
 const readme = readFileSync("README.md", "utf8")
-for (const match of readme.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) {
-  const path = match[1].replace(/^\.\//, "").split("#")[0]
+const prose = readme.replace(/^```[\s\S]*?^```/gm, "")
+for (const match of prose.matchAll(/(!?)\[[^\]]*\]\((?!https?:|#)([^)]+)\)/g)) {
+  const isImage = match[1] === "!"
+  const path = match[2].replace(/^\.\//, "").split("#")[0]
   if (!path || path.endsWith("/")) continue
+  if (isImage) {
+    check(existsSync(path), `the README image ${path} is committed`)
+    check(!files.includes(path), `and not shipped in the tarball — readers fetch it from the repository`)
+    continue
+  }
   check(files.includes(path), `the README links to ${path}`)
 }
 
@@ -69,6 +90,9 @@ for (const path of [
   "examples/collect-and-finish.route.json",
   "examples/somewhere-to-sleep.ov",
   "examples/somewhere-to-sleep.route.json",
+  "examples/night-circuit.ov",
+  "examples/night-circuit.route.json",
+  "examples/night-circuit.tight.route.json",
   "LICENSE",
   "README.md",
 ]) {

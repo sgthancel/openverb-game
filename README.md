@@ -9,10 +9,17 @@ it, simulates it, and draws it through [`@openverb/motion`][motion], the same
 renderer that draws GeoStory films.
 
 The program that runs a game knows nothing about any particular game. It does
-not know which answer is right, what the score means, or when it ends. Two
+not know which answer is right, what the score means, or when it ends. Four
 games ship with this package precisely so that claim can be checked: they are
-played by the same code, and the second is as unlike the first as it could be
-made.
+played by the same code, and no two of them are alike.
+
+![A car driving a lap of Night Circuit, passing three checkpoints that turn green](docs/media/night-circuit.svg)
+
+**That is not a screen recording.** It is `examples/night-circuit.ov` played by
+this runtime along `examples/night-circuit.route.json`, drawn frame by frame by
+the same `drawGame` a browser calls, and written out by `ov-game render`. A
+check re-records it on every run and fails if it no longer matches the file in
+this repository, so the animation cannot drift away from the game.
 
 ```sh
 npm install @openverb/game
@@ -89,16 +96,22 @@ const game = mountGame(document.getElementById("game")!, { source })
 // game.pause(), game.restart(), game.dispose()
 ```
 
-## The three bundled games
+## The four bundled games
 
-| | [somewhere-to-sleep.ov](examples/somewhere-to-sleep.ov) | [action-terminal.ov](examples/action-terminal.ov) | [collect-and-finish.ov](examples/collect-and-finish.ov) |
-|---|---|---|---|
-| | *Somewhere to Sleep* | *Help the AI Choose* | *Three Coins* |
-| what you do | drive a van around a town at night looking for somewhere you are allowed to park | walk to the terminal that handles a request, then pick the action | collect three coins, then leave by the door |
-| uses | two endings, a deadline, boolean guards, dashed road markings | dialogs, staged guards, swapped text | no dialogs at all, hidden entities, circles |
-| proves | a motion story becomes a game without changing the renderer | navigation and choice are both part of the answer | the engine is not the first game in disguise |
+Every one of these is a document. Every clip below was recorded from that
+document by `ov-game render`, playing the route that ships beside it.
+
+| | [somewhere-to-sleep.ov](examples/somewhere-to-sleep.ov) | [night-circuit.ov](examples/night-circuit.ov) | [action-terminal.ov](examples/action-terminal.ov) | [collect-and-finish.ov](examples/collect-and-finish.ov) |
+|---|---|---|---|---|
+| | *Somewhere to Sleep* | *Night Circuit* | *Help the AI Choose* | *Three Coins* |
+| what you do | drive a van around a town at night looking for somewhere you are allowed to park | one lap, three checkpoints in order, gravel on the inside line | walk to the terminal that handles a request, then pick the action | collect three coins, then leave by the door |
+| uses | two endings, a deadline, boolean guards, dashed road markings | ordered guards, hazards, two endings on one trigger | dialogs, staged guards, swapped text | no dialogs at all, hidden entities, circles |
+| proves | a motion story becomes a game without changing the renderer | a game can be about steering and nothing else | navigation and choice are both part of the answer | the engine is not the first game in disguise |
 
 ### Somewhere to Sleep
+
+![A van driving a night town, refused at the supermarket, the curb and a private lot, then admitted to a designated site](docs/media/somewhere-to-sleep.svg)
+
 
 Adapted from the GeoGazette motion story *Homelessness and Parking: The Search
 for Somewhere to Sleep* — ten scenes, 368 annotations, no map tiles. The story
@@ -119,7 +132,21 @@ eleven — which is the second ending.
 
 A fictional town. Not a real parking map, and not parking advice.
 
+### Night Circuit
+
+The other three games are about reading — a terminal asks a question, a sign
+refuses you overnight. This one has nothing to read. The only decision in it is
+how wide to take a corner, and it is made with a steering input.
+
+Two patches of gravel sit against the infield, exactly where the tempting line
+goes. Clipping both ends the lap. The point is that the inside line is *really
+quicker* — **512 ticks against the clean lap's 593**, asserted in the checks —
+so the gravel is a trade and not a punishment. A hazard nobody would ever drive
+into is decoration, and the check fails if it becomes one.
+
 ### Help the AI Choose
+
+![Walking between three terminals and answering a question about which action creates a folder](docs/media/action-terminal.svg)
 
 Makes **where you walk** part of the question: three terminals in three bays,
 and choosing the wrong bay is already a wrong answer. A quiz with a walk
@@ -128,12 +155,20 @@ attached would not have tested anything about a game engine.
 Every action identifier in it is invented and prefixed `demo.`. Nothing
 executes, nothing is created and nothing is sent.
 
+### Three Coins
+
+![Collecting three coins from the corners of a room, then leaving by a door that unlocks](docs/media/collect-and-finish.svg)
+
+No dialogs, no stages, nothing to read. The whole game is where you walk, and
+it exists so that the engine cannot quietly be the first game in disguise.
+
 ## Running it
 
 ```sh
 ov-game validate examples/somewhere-to-sleep.ov
 ov-game inspect  examples/somewhere-to-sleep.ov
 ov-game simulate examples/somewhere-to-sleep.ov --script examples/somewhere-to-sleep.route.json
+ov-game render   examples/night-circuit.ov out.svg --script examples/night-circuit.route.json
 ov-game brief            # hand this to whatever writes your documents
 ov-game capabilities     # what this version runs, and what it ignores
 ```
@@ -144,12 +179,54 @@ For the browser demonstration:
 npm run demo:build
 ```
 
-Then open `examples/browser/index.html` — double-clicking it is enough. Both
-games are inlined into the bundle and it is a classic script, so there is no
-fetch to be blocked and no server to start. (It shipped once as an ES module,
-which a browser refuses to load from a `file://` page: the heading rendered,
-the dropdown was empty, and the only explanation was in a console nobody had
-open. `npm run check:demo` exists so that cannot happen again.)
+Then open `examples/browser/index.html` — double-clicking it is enough. All
+four games are inlined into the bundle and it is a classic script, so there is
+no fetch to be blocked and no server to start. (It shipped once as an ES
+module, which a browser refuses to load from a `file://` page: the heading
+rendered, the dropdown was empty, and the only explanation was in a console
+nobody had open. `npm run check:demo` exists so that cannot happen again.)
+
+## Putting a game in your own README
+
+```sh
+ov-game render my-game.ov docs/media/my-game.svg --script my-game.route.json \
+  --fps 8 --width 720 --precision 0
+```
+
+Then reference it with a **relative path**, which is what makes one file work
+in both places:
+
+```md
+![my game](docs/media/my-game.svg)
+```
+
+GitHub serves it through its camo proxy; npm rewrites the relative path to
+`raw.githubusercontent.com/<your repo>/HEAD/<path>`, which returns it as
+`image/svg+xml`. Neither will run a script, so the output contains none: it is
+a flipbook of `<use>` elements switched by SMIL `<animate>`, which is markup
+rather than code. Nothing is fetched at play time either — no webfont, no
+image, no stylesheet — because under `default-src 'none'` nothing could be.
+
+Three things worth knowing:
+
+- **A route is required.** `simulate` will fall back to a sweep that wanders
+  the room until something happens, which is a fine way to find an unreachable
+  trigger and not something anybody should publish. `render` refuses.
+- **It pauses on dialogs** for `--dwell` ticks, one second by default, so they
+  can be read. At eight frames a second the sampler otherwise steps straight
+  over a dialog that was answered two ticks after it opened — the first
+  recording of the parking game captured none of its four conversations. The
+  extra ticks cannot change the outcome: an open dialog freezes movement, so no
+  trigger edge can be crossed, and there is no `tick` event for a rule to fire
+  on.
+- **The scenery is drawn once.** A naive flipbook needs one `<use>` per element
+  per frame; this hoists the run of elements common to every frame out of the
+  switched groups, which is the difference between 515 KB and 280 KB on the
+  parking game. It is order-preserving by construction and every frame is
+  reconstructed and compared before the file is written.
+
+Commit the SVG. `npm run media` re-records the ones in this repository, and
+`npm run check:record` fails if a game changed and its recording did not.
 
 ## Four decisions worth knowing about
 
@@ -194,11 +271,24 @@ Warnings — an unused variable, a dialog nothing opens, an option no rule
 answers, a trigger thin enough to be stepped over — report and let the game
 run.
 
-## Not in 0.1.0
+## Not in 0.2.0
 
 Replay and verification, more than one moving body, gravity, multiple rooms,
 scrolling worlds, images, sound, multiplayer, a visual editor. Nothing here
 executes a real OpenVerb action and nothing reaches the network.
+
+**Nothing moves on its own.** Worth stating plainly, because it rules out a
+whole genre rather than one feature. There is no `tick` event, no `move`
+effect, and no event for a key being pressed — input reaches the game only
+through the one controlled body, and only while a direction is held. So a
+Snake, an endless runner, a chasing enemy or anything else that advances by
+itself cannot be written as a document today, however the rules are arranged.
+Three things would have to arrive together: a `tick` event, a `move` effect,
+and an input event a rule can read. The first two are already named `run: false`
+in [the capability registry](src/capabilities.ts), so `ov-game validate` refuses
+them by name rather than ignoring them. The third does not exist even as a
+refusal, which is the honest measure of how far off it is: it is not a missing
+implementation, it is a missing idea about how input reaches the rules.
 
 ## Checks
 
@@ -208,14 +298,17 @@ npm run check
 
 Builds, then: the capability registry against the runtime, collisions against
 tunnelling and corner slides, the interpreter against ordering and determinism,
-the validator against every refusal, all three games played to their endings
-(including both endings of the third), the Motion adapter drawing real frames,
-the demonstration page against being openable from disk, and the tarball
-against what the README promises.
+the validator against every refusal, all four games played to their endings
+(including both endings of two of them), the Motion adapter drawing real
+frames, every README animation re-recorded and compared byte for byte with the
+committed file, the demonstration page against being openable from disk, and
+the tarball against what the README promises.
 
 ## Licence
 
-MIT. All three example games are original. *Somewhere to Sleep* adapts a
-GeoGazette motion story by the same author.
+MIT. All four example games are original. *Somewhere to Sleep* adapts a
+GeoGazette motion story by the same author. The flipbook assembly in
+`src/record.ts` is a port of the one in `@openverb/motion`'s own
+`scripts/export-svg-animation.mjs`, which does the same job for a film.
 
 [motion]: https://www.npmjs.com/package/@openverb/motion

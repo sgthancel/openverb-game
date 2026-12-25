@@ -11,7 +11,7 @@
 # Authoring an OpenVerb game document
 
 ```
-@openverb/game  0.1.0
+@openverb/game  0.2.0
 @openverb/motion 0.8.0  (the renderer underneath)
 ```
 
@@ -22,7 +22,7 @@ alike.
 ```text
 WRITING AN OPENVERB GAME DOCUMENT
 =================================
-@openverb/game installed here: 0.1.0
+@openverb/game installed here: 0.2.0
 Drawing through @openverb/motion: 0.8.0
 
 
